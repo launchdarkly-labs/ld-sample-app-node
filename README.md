@@ -58,7 +58,7 @@ flag and asks the Node.js server for the products again.
 
 ## Requirements
 
-* Node.js 20.12 or higher, from [nodejs.org](https://nodejs.org). It comes
+* Node.js 22 or higher, from [nodejs.org](https://nodejs.org). It comes
   with npm.
 * A LaunchDarkly account. A free trial or Developer plan is enough.
 * A browser with internet access. The page loads the LaunchDarkly JavaScript
@@ -227,7 +227,7 @@ whenever a flag value changes for the current context, whatever the cause.
 | Problem                                      | Fix                                                                                                     |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `Cannot find package 'express'`              | Run `npm install`.                                                                                      |
-| `process.loadEnvFile is not a function`      | Your Node.js is too old. Install version 20.12 or higher from [nodejs.org](https://nodejs.org).         |
+| `process.loadEnvFile is not a function`      | Your Node.js is too old. Install version 22 or higher from [nodejs.org](https://nodejs.org).            |
 | `LD_SDK_KEY is not set`                      | A key is missing (the message may name `LD_CLIENT_KEY` instead). Create the `.env` file in the project folder and run `npm start` from that folder. |
 | `LaunchDarkly SDK failed to initialize`      | The SDK key is wrong. Copy it again. Make sure it is the SDK key, not the mobile key or client-side ID. |
 | Browser console says `Environment not found` | The client-side ID is wrong, or it is from a different environment than the SDK key.                    |
