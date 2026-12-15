@@ -72,11 +72,44 @@ node --version
 
 ## LaunchDarkly setup
 
+There are two ways to do this. Choose one.
+
+### The quick way: run the setup script
+
+The script creates the segments, the flags and their targeting rules for
+you, and writes your keys to the `.env` file. It needs Python 3 and
+nothing else. macOS with the Xcode command line tools and most Linux
+systems already have it. To check, run `python3 --version`.
+
+1. In LaunchDarkly, open **Account settings**, then **Authorization**, and
+   create an API access token with the **Writer** role. Copy the token.
+2. Clone this repo and run the script from the project folder:
+
+```
+git clone https://github.com/launchdarkly-labs/ld-sample-app-node.git
+cd ld-sample-app-node
+python3 scripts/setup_launchdarkly.py
+```
+
+The script asks for the token. It creates a project named
+**ToggleWear Mini** and uses its **Test** environment. To use a project you
+already have, add `--project your-project-key`. The script then uses the
+environment with the key `test`. If your project does not have one, also add
+`--environment your-environment-key`.
+
+It is safe to run the script again. It leaves alone anything that already
+exists.
+
+When it is done, go to [App setup](#app-setup). Skip the steps that clone
+the repo and add the keys, and do the others.
+
+### The manual way
+
 Do all of these steps in one project and one environment, for example the
 **Test** environment of a new project. Segments and flag rules belong to an
 environment, so use the keys from that same environment later.
 
-### 1. Create four segments
+#### 1. Create four segments
 
 In **Segments**, choose **Create segment**, then **Rule-based segment**.
 Give each segment one rule. Leave the context kind as `user`.
@@ -91,7 +124,7 @@ Give each segment one rule. Leave the context kind as `user`.
 `role` and `tier` will not appear in the attribute menu until the app has
 run once. Type the name and choose to add it.
 
-### 2. Create three flags
+#### 2. Create three flags
 
 In **Flags**, choose **Create flag**. For every flag:
 
@@ -124,7 +157,7 @@ In **Flags**, choose **Create flag**. For every flag:
 | Type       | Boolean         |
 | Variations | `true`, `false` |
 
-### 3. Add targeting rules
+#### 3. Add targeting rules
 
 Open each flag, add the rule, set the default rule, turn the flag **On**,
 then choose **Review and save**.
@@ -141,7 +174,7 @@ you to try: make it the default rule and watch the bar change.
 The app still runs if a flag is missing. It uses the fallback value in the
 code instead.
 
-### 4. Copy your keys
+#### 4. Copy your keys
 
 Choose the project and environment you used above. Open the environment's
 keys (press Cmd+K or Ctrl+K and search for "copy SDK key") and copy two
@@ -152,6 +185,9 @@ values:
   browsers. The JavaScript SDK uses it.
 
 ## App setup
+
+If you ran the setup script, you have already cloned the repo and added the
+keys. Do the other steps here.
 
 Clone this repo locally
 
@@ -168,8 +204,13 @@ npm install
 
 Add LaunchDarkly keys
 
-* Rename `.env.example` to `.env`
-* In the `.env` file, replace the fake keys with your SDK key and client-side ID
+Copy `.env.example` to `.env`:
+
+```
+cp .env.example .env
+```
+
+In the `.env` file, replace the fake keys with your SDK key and client-side ID:
 
 ```
 LD_SDK_KEY=sdk-your-sdk-key
@@ -226,6 +267,7 @@ whenever a flag value changes for the current context, whatever the cause.
 
 | Problem                                      | Fix                                                                                                     |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| The setup script says `CERTIFICATE_VERIFY_FAILED` | Your Python cannot check web certificates. This happens with Python from python.org on macOS. Open the Python folder in **Applications** and run **Install Certificates.command**, or run the script with `/usr/bin/python3`. |
 | `Cannot find package 'express'`              | Run `npm install`.                                                                                      |
 | `process.loadEnvFile is not a function`      | Your Node.js is too old. Install version 22 or higher from [nodejs.org](https://nodejs.org).            |
 | `LD_SDK_KEY is not set`                      | A key is missing (the message may name `LD_CLIENT_KEY` instead). Create the `.env` file in the project folder and run `npm start` from that folder. |
