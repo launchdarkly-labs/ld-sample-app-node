@@ -6,6 +6,7 @@
 //   1. Connecting to LaunchDarkly      -> "Connect to LaunchDarkly" below
 //   2. Building a context              -> buildContext()
 //   3. Evaluating a flag for a context -> getProducts()
+//   4. Sending a custom event          -> addToCart()
 
 import express from 'express';
 import { init } from '@launchdarkly/node-server-sdk';
@@ -112,16 +113,23 @@ function getConfig(request, response) {
     response.json({ clientSideId: clientSideId, shoppers: SHOPPERS });
 }
 
+// Finds the shopper the browser asked for. Falls back to the guest.
+function findShopper(request) {
+    return SHOPPERS.find((each) => each.key === request.query.shopper) || SHOPPERS[0];
+}
+
 // GET /api/products?shopper=alex-rivera
 // Evaluates the memberPricing flag in Node.js for the chosen shopper.
 async function getProducts(request, response) {
-    // Find the shopper the browser asked for. Fall back to the guest.
-    const shopper = SHOPPERS.find((each) => each.key === request.query.shopper) || SHOPPERS[0];
-    const context = buildContext(shopper);
+    const context = buildContext(findShopper(request));
 
     // Evaluate the flag. The last argument is the fallback value, used when
     // the flag does not exist or LaunchDarkly cannot be reached.
-    const memberPricing = await client.boolVariation('memberPricing', context, false);
+    //
+    // boolVariation() gives only the value. boolVariationDetail() also
+    // gives the reason for the value, such as which rule matched.
+    const detail = await client.boolVariationDetail('memberPricing', context, false);
+    const memberPricing = detail.value;
 
     const products = PRODUCTS.map((product) => ({
         ...product,
@@ -129,11 +137,30 @@ async function getProducts(request, response) {
         memberPrice: memberPricing ? Math.round(product.price * 0.85) : null,
     }));
 
-    response.json({ memberPricing: memberPricing, products: products });
+    response.json({
+        memberPricing: memberPricing,
+        memberPricingReason: detail.reason,
+        products: products,
+    });
+}
+
+// POST /api/cart?shopper=alex-rivera&product=Bucket%20Hat
+// Sends a custom event to LaunchDarkly. Metrics count these events, so
+// you can measure what a flag change does to your shoppers.
+function addToCart(request, response) {
+    const context = buildContext(findShopper(request));
+    const product = request.query.product || '';
+
+    // "add-to-cart" is the event key. A metric in LaunchDarkly listens for
+    // this key. The data is optional and can be any JSON.
+    client.track('add-to-cart', context, { product: product });
+
+    response.json({ event: 'add-to-cart', product: product });
 }
 
 app.get('/api/config', getConfig);
 app.get('/api/products', getProducts);
+app.post('/api/cart', addToCart);
 
 // Everything else is a plain file from the static folder. The header tells
 // browsers to check for a newer copy every time, so your edits always
