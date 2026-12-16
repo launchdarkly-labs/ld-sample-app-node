@@ -56,3 +56,10 @@ jobs:
             'http://localhost:3000/api/cart?shopper=guest&product=Bucket%20Hat' \
             | jq --exit-status '.event == "add-to-cart"'
           curl --silent --show-error --fail http://localhost:3000/ | grep --quiet ToggleWear
+          curl --silent --show-error --fail http://localhost:3000/healthz | jq --exit-status '.status == "ok"'
+
+      # The Demo Depot runs the sample from these two container images.
+      - name: Build the container images
+        run: |
+          docker build --tag togglewear-mini .
+          docker build --tag togglewear-traffic traffic

@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://demodepot.launchdarklydemos.com/schemas/demo.schema.json
+#
+# This file tells Demo Depot, LaunchDarkly's internal demo catalog, how to
+# run this sample. You do not need it to run the sample yourself.
+schemaVersion: 1
+slug: togglewear-mini-guarded-rollout
+name: "ToggleWear Mini: Guarded Rollout"
+summary: A one-page swag store where a guarded rollout finds a drop in add-to-cart and rolls the release back by itself.
+owners:
+  - kcochran@launchdarkly.com
+tags: [guarded-rollouts, targeting, segments]
+media:
+  cover: ./media/cover.png
+links:
+  docs: https://launchdarkly.com/docs/home/releases/guarded-rollouts
+runtime:
+  ingress:
+    container: web
+    port: 3000
+    healthCheck: { path: /healthz }
+  containers:
+    - name: web
+      build: { context: . }
+      cpu: 256
+      memory: 512
+      env: { NODE_ENV: production }
+    # Plays the part of thousands of shoppers, so that the guarded rollout
+    # has something to measure. The trafficMode flag controls it.
+    - name: traffic
+      build: { context: ./traffic }
+      cpu: 256
+      memory: 512
+      dependsOn: [web]
+capabilities: []
+launchdarkly:
+  seed: ./ld/seed.json
+  apiToken: none
+  # The app reads the client-side ID from LD_CLIENT_KEY.
+  inject: { clientSideId: LD_CLIENT_KEY }
+access:
+  default: sso
+  allowPublic: false
+lifecycle:
+  pausable: true
+verify:
+  http:
+    - path: /healthz
+      expectStatus: 200
+    - path: /
+      expectStatus: 200
+      expectBodyContains: ToggleWear
+    - path: /api/products
+      expectStatus: 200
+      expectBodyContains: Bucket Hat

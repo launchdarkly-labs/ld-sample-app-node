@@ -158,6 +158,14 @@ function addToCart(request, response) {
     response.json({ event: 'add-to-cart', product: product });
 }
 
+// GET /healthz
+// Says that the server is up. It does not call LaunchDarkly, so it answers
+// at once. A container platform uses it to know when the app is ready.
+function getHealth(request, response) {
+    response.json({ status: 'ok' });
+}
+
+app.get('/healthz', getHealth);
 app.get('/api/config', getConfig);
 app.get('/api/products', getProducts);
 app.post('/api/cart', addToCart);
@@ -184,12 +192,16 @@ const server = app.listen(PORT, '0.0.0.0', (error) => {
     console.log(`ToggleWear Mini is running at http://localhost:${PORT}`);
 });
 
-// This runs when you press Ctrl+C. Stop the server, send any analytics
-// events that are still waiting, then disconnect.
-process.on('SIGINT', async () => {
+// This runs when you press Ctrl+C, and when a container is told to stop.
+// Stop the server, send any analytics events that are still waiting, then
+// disconnect.
+async function shutDown() {
     server.close();
     await client.flush();
     client.close();
     console.log('Service closed successfully');
     process.exit(0);
-});
+}
+
+process.on('SIGINT', shutDown);
+process.on('SIGTERM', shutDown);

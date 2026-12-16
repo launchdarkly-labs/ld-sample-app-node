@@ -327,6 +327,31 @@ flag back.
 [traffic/README.md](traffic/README.md) has every step. Guarded rollouts
 are available on select LaunchDarkly plans.
 
+## Demo Depot
+
+This sample is also a demo in Demo Depot, LaunchDarkly's internal demo
+catalog. These files are for that, and you do not need them to run the
+sample yourself:
+
+| File | What it is |
+| --- | --- |
+| `demo.yaml` | Tells the depot how to run the sample: the store and the traffic generator, each in a container |
+| `DEMO.md` | The story of the demo, step by step |
+| `ld/seed.json` | The flags, segments and metric that each new instance gets |
+| `media/cover.png` | The picture in the catalog |
+| `Dockerfile` | Builds the container image of the store |
+| `.github/workflows/publish.yml` | Publishes the demo when a version tag is pushed |
+
+You can use the `Dockerfile` without the depot:
+
+```sh
+docker build -t togglewear-mini .
+docker run --rm -p 3000:3000 --env-file .env togglewear-mini
+```
+
+The app has a `/healthz` route for this. It answers without a call to
+LaunchDarkly.
+
 ## Troubleshooting
 
 | Problem                                      | Fix                                                                                                     |
