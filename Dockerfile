@@ -5,12 +5,12 @@
 #
 # The keys are not part of the image. Give them when the container starts.
 
-FROM node:22-slim AS packages
+FROM node:26-slim AS packages
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-FROM node:22-slim
+FROM node:26-slim
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=packages --chown=node:node /app/node_modules ./node_modules
