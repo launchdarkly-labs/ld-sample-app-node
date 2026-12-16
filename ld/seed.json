@@ -1,0 +1,139 @@
+{
+  "seedVersion": 1,
+  "environments": [{ "key": "test", "name": "Test", "color": "A34FDE" }],
+  "segments": [
+    { "key": "developers", "name": "Developers", "environment": "test", "included": ["chris-donovan"] },
+    { "key": "beta-testers", "name": "Beta Testers", "environment": "test", "included": ["megan-caldwell"] },
+    { "key": "gold-members", "name": "Gold Members", "environment": "test", "included": ["alex-rivera"] },
+    { "key": "platinum-members", "name": "Platinum Members", "environment": "test", "included": ["diane-whitaker"] }
+  ],
+  "flags": [
+    {
+      "key": "announcementOffer",
+      "name": "Announcement Offer",
+      "description": "The message in the bar at the top of the store. Evaluated in the browser.",
+      "kind": "multivariate",
+      "variations": [
+        { "value": "free-shipping" },
+        { "value": "first-order-discount" },
+        { "value": "member-message" }
+      ],
+      "defaults": { "onVariation": 0, "offVariation": 0 },
+      "clientSideAvailability": { "usingEnvironmentId": true },
+      "environments": {
+        "test": {
+          "on": true,
+          "offVariation": 0,
+          "fallthrough": { "variation": 0 },
+          "rules": [
+            {
+              "description": "Members",
+              "clauses": [
+                {
+                  "contextKind": "user",
+                  "attribute": "segmentMatch",
+                  "op": "segmentMatch",
+                  "values": ["gold-members", "platinum-members"]
+                }
+              ],
+              "variation": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "earlyAccessDrop",
+      "name": "Early Access Drop",
+      "description": "Shows the early access products. Evaluated in the browser. The guarded rollout goes on its default rule.",
+      "kind": "boolean",
+      "variations": [{ "value": true }, { "value": false }],
+      "defaults": { "onVariation": 1, "offVariation": 1 },
+      "clientSideAvailability": { "usingEnvironmentId": true },
+      "environments": {
+        "test": {
+          "on": true,
+          "offVariation": 1,
+          "fallthrough": { "variation": 1 },
+          "rules": [
+            {
+              "description": "Beta testers and developers",
+              "clauses": [
+                {
+                  "contextKind": "user",
+                  "attribute": "segmentMatch",
+                  "op": "segmentMatch",
+                  "values": ["beta-testers", "developers"]
+                }
+              ],
+              "variation": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "memberPricing",
+      "name": "Member Pricing",
+      "description": "Gives members 15% off. Evaluated in Node.js.",
+      "kind": "boolean",
+      "variations": [{ "value": true }, { "value": false }],
+      "defaults": { "onVariation": 1, "offVariation": 1 },
+      "clientSideAvailability": { "usingEnvironmentId": true },
+      "environments": {
+        "test": {
+          "on": true,
+          "offVariation": 1,
+          "fallthrough": { "variation": 1 },
+          "rules": [
+            {
+              "description": "Members",
+              "clauses": [
+                {
+                  "contextKind": "user",
+                  "attribute": "segmentMatch",
+                  "op": "segmentMatch",
+                  "values": ["gold-members", "platinum-members"]
+                }
+              ],
+              "variation": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "trafficMode",
+      "name": "Traffic Mode",
+      "description": "Controls the traffic generator. healthy: shoppers with the drop buy a little more. regression: they buy much less, and a guarded rollout rolls back. off: no traffic.",
+      "kind": "multivariate",
+      "variations": [
+        { "value": "off", "name": "Off" },
+        { "value": "healthy", "name": "Healthy" },
+        { "value": "regression", "name": "Regression" }
+      ],
+      "defaults": { "onVariation": 1, "offVariation": 0 },
+      "environments": {
+        "test": {
+          "on": true,
+          "offVariation": 0,
+          "fallthrough": { "variation": 1 },
+          "rules": []
+        }
+      }
+    }
+  ],
+  "metrics": [
+    {
+      "key": "add-to-cart",
+      "name": "Add to cart",
+      "description": "Counts how often a shopper adds a product to the cart.",
+      "eventKey": "add-to-cart",
+      "kind": "custom",
+      "isNumeric": false,
+      "successCriteria": "HigherThanBaseline",
+      "analysisUnits": ["user"],
+      "eventDefault": { "disabled": false, "value": 0 }
+    }
+  ]
+}

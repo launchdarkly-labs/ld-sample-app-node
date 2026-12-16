@@ -1,0 +1,11 @@
+.env*
+.git
+.github
+node_modules
+docs
+ld
+media
+scripts
+traffic
+*.md
+demo.yaml
